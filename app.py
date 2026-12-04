@@ -1,3 +1,5 @@
+import os
+from pathlib import Path
 from flask import Flask, render_template
 import pandas as pd
 import plotly.express as px
@@ -5,7 +7,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
 
 
-base = pd.read_csv(r"C:\Users\Estudante\Desktop\app\socialmedia.csv")
+base = pd.read_csv(Path(os.getenv("DATASET_PATH", str(Path(__file__).resolve().parent / "socialmedia.csv"))), usecols=["Shares/Retweets", "Likes/Reactions"])
 
 #Separar as variáveis independentes (x) e dependente (y)
 x = base[["Shares/Retweets"]]
@@ -28,7 +30,6 @@ r2_test = reg.score(x_test, y_test)
 
 #Criar o gráfico de dispersão com a regressão
 fig = px.scatter(base, x="Shares/Retweets", y="Likes/Reactions", trendline='ols', template="plotly_dark")
-fig.show()
 
 app = Flask(__name__)
 
@@ -40,4 +41,4 @@ def home():
     return render_template('index.html',plot= fig.to_html())
    
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="127.0.0.1", debug=False)
